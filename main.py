@@ -1,9 +1,7 @@
-
-
 import pyttsx3
 import speech_recognition as sr
 import webbrowser
-
+import music_library
 recognizer = sr.Recognizer()
 engine = pyttsx3.init()
 
@@ -54,6 +52,17 @@ def process_command(command):
         speak("Opening Spotify")
         webbrowser.open("https://open.spotify.com")
 
+    elif command.startswith("play "):
+
+        song = command[5:].strip()
+
+        if song in music_library.music:
+            speak("Playing " + song)
+            link = music_library.music[song]
+            webbrowser.open(link)
+
+        else:
+            speak("Sorry, this song is not in my music library.")
     else:
         speak("Sorry, I cannot perform that command yet.")
 
