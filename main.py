@@ -4,6 +4,8 @@ import webbrowser
 import music_library
 import news_service
 import requests
+import ai_service
+from google.genai import errors
 
 recognizer = sr.Recognizer()
 engine = pyttsx3.init()
@@ -87,7 +89,19 @@ def process_command(command):
             print("News API error:", e)
             speak("Sorry, I could not fetch the news.")
     else:
-        speak("Sorry, I cannot perform that command yet.")
+        speak("Let me think about that.")
+
+        try:
+            answer = ai_service.ask_ai(command)
+            speak(answer)
+
+        except (errors.APIError, ValueError) as e:
+            print("AI service error:", e)
+            speak("Sorry, I could not generate a response.")
+
+        except Exception as e:
+            print("Unexpected AI error:", e)
+            speak("Something went wrong with the AI service.")
 
 
 if __name__ == "__main__":
