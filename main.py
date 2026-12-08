@@ -2,6 +2,9 @@ import pyttsx3
 import speech_recognition as sr
 import webbrowser
 import music_library
+import news_service
+import requests
+
 recognizer = sr.Recognizer()
 engine = pyttsx3.init()
 
@@ -63,6 +66,26 @@ def process_command(command):
 
         else:
             speak("Sorry, this song is not in my music library.")
+
+    elif "news" in command.split():
+
+        speak("Fetching the latest available news.")
+
+        try:
+            headlines = news_service.get_news()
+
+            if not headlines:
+                speak("No news headlines are available.")
+
+            else:
+                speak("Here are the top headlines.")
+
+                for i, headline in enumerate(headlines, start=1):
+                    speak(f"Headline {i}. {headline}")
+
+        except (requests.RequestException, ValueError) as e:
+            print("News API error:", e)
+            speak("Sorry, I could not fetch the news.")
     else:
         speak("Sorry, I cannot perform that command yet.")
 
