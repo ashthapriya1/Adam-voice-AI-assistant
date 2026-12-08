@@ -1,6 +1,8 @@
 
+
 import pyttsx3
 import speech_recognition as sr
+import webbrowser
 
 recognizer = sr.Recognizer()
 engine = pyttsx3.init()
@@ -22,13 +24,38 @@ def listen():
         )
 
     print("Recognizing...")
-
     command = recognizer.recognize_google(
         audio,
         language="en-IN"
     )
 
     return command.lower().strip()
+
+
+def process_command(command):
+
+    if "open google" in command:
+        speak("Opening Google")
+        webbrowser.open("https://www.google.com")
+
+    elif "open youtube" in command:
+        speak("Opening YouTube")
+        webbrowser.open("https://www.youtube.com")
+
+    elif "open github" in command:
+        speak("Opening GitHub")
+        webbrowser.open("https://github.com")
+
+    elif "open linkedin" in command:
+        speak("Opening LinkedIn")
+        webbrowser.open("https://www.linkedin.com")
+
+    elif "open spotify" in command:
+        speak("Opening Spotify")
+        webbrowser.open("https://open.spotify.com")
+
+    else:
+        speak("Sorry, I cannot perform that command yet.")
 
 
 if __name__ == "__main__":
@@ -61,7 +88,7 @@ if __name__ == "__main__":
                     speak("Goodbye!")
                     break
 
-                speak("You said " + command)
+                process_command(command)
 
         except sr.WaitTimeoutError:
             print("No speech detected.")
