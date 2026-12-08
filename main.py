@@ -5,6 +5,7 @@ import music_library
 import news_service
 import requests
 import ai_service
+import httpx
 from google.genai import errors
 
 recognizer = sr.Recognizer()
@@ -88,12 +89,26 @@ def process_command(command):
         except (requests.RequestException, ValueError) as e:
             print("News API error:", e)
             speak("Sorry, I could not fetch the news.")
+    
+    elif command in [
+        "clear memory",
+        "forget conversation",
+        "reset memory",
+        "new conversation"
+    ]:
+        ai_service.clear_memory()
+        speak("Conversation memory cleared.")
+
+   
     else:
         speak("Let me think about that.")
 
         try:
             answer = ai_service.ask_ai(command)
             speak(answer)
+
+        except httpx.TimeoutException:
+            speak("The AI service took too long to respond.")
 
         except (errors.APIError, ValueError) as e:
             print("AI service error:", e)
@@ -102,6 +117,7 @@ def process_command(command):
         except Exception as e:
             print("Unexpected AI error:", e)
             speak("Something went wrong with the AI service.")
+
 
 
 if __name__ == "__main__":
