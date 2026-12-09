@@ -6,6 +6,7 @@ import news_service
 import requests
 import ai_service
 import httpx
+import random
 from google.genai import errors
 
 recognizer = sr.Recognizer()
@@ -101,7 +102,12 @@ def process_command(command):
 
    
     else:
-        speak("Let me think about that.")
+        speak(random.choice([
+            "Hmmmmmm...",
+            "Umm...",
+            "Hmmmm...",
+            "Well..."
+       ]))
 
         try:
             answer = ai_service.ask_ai(command)
@@ -120,48 +126,74 @@ def process_command(command):
 
 
 
+
 if __name__ == "__main__":
 
     speak("Initializing Adam")
 
     with sr.Microphone() as source:
         print("Calibrating microphone. Please stay silent...")
-        recognizer.adjust_for_ambient_noise(
-            source, duration=2
-        )
+        recognizer.adjust_for_ambient_noise(source, duration=2)
 
     print("Microphone ready.")
 
+    active = False
+
     while True:
+
         try:
-            print("\nWaiting for wake word...")
-            word = listen()
 
-            print("You said:", word)
+            if not active:
 
-            if "adam" in word.split():
+                print("\nWaiting for wake word...")
 
-                speak("Yes, how can I help you?")
+                word = listen()
+
+                print("You said:", word)
+
+                if "adam" in word.split():
+
+                    active = True
+
+                    speak("Yes, how can I help you?")
+
+            else:
+
+                print("\nWaiting for your command...")
 
                 command = listen()
+
                 print("Your command:", command)
 
                 if command in ["exit", "stop", "goodbye"]:
+
                     speak("Goodbye!")
                     break
 
-                process_command(command)
+                elif command in ["go to sleep", "sleep", "standby"]:
+
+                    active = False
+
+                    speak("Going to standby mode. Call me when you need me.")
+
+                else:
+
+                    process_command(command)
 
         except sr.WaitTimeoutError:
+
             print("No speech detected.")
 
         except sr.UnknownValueError:
+
             print("Could not understand the audio.")
 
         except sr.RequestError as e:
+
             print("Speech recognition error:", e)
             break
 
         except KeyboardInterrupt:
+
             print("\nAdam stopped.")
             break
